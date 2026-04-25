@@ -101,3 +101,66 @@ Lo lanzamos con: `docker-compose up -d`
         bitbake core-image-minimal
         ```
     *   Este proceso puede tardar un tiempo considerable dependiendo de los recursos de tu máquina.
+
+---
+### Fase 5: Prueba en Emulador (QEMU)
+
+**Objetivo**: Verificar que la imagen construida arranca y funciona correctamente sin necesidad de hardware físico.
+
+> ⚠️ Esta fase aplica únicamente a imágenes construidas para máquinas QEMU (`qemux86-64`, `qemuarm64`, `qemuarm`, etc.). Para hardware real como `raspberrypi4-64`, hay que grabar la imagen en SD y verificar en el equipo.
+
+#### Máquinas QEMU disponibles en Poky
+
+| Máquina | Arquitectura |
+|---------|-------------|
+| `qemux86-64` | x86 de 64 bits |
+| `qemuarm64` | ARM 64 bits (AArch64) |
+| `qemuarm` | ARM 32 bits |
+| `qemuriscv64` | RISC-V 64 bits |
+
+Para usar una de estas, configurar en `local.conf`:
+```
+MACHINE = "qemux86-64"
+```
+
+#### Lanzar QEMU desde dentro del contenedor
+
+Una vez terminado el build, desde el mismo entorno de Yocto:
+
+```bash
+# Modo sin pantalla (serie por terminal) — recomendado en Docker
+runqemu qemux86-64 core-image-minimal nographic slirp
+
+# Para salir: Ctrl+A, luego X
+```
+
+La opción `nographic` evita que QEMU intente abrir una ventana gráfica (que no funciona dentro de Docker en macOS). `slirp` configura la red sin necesidad de permisos de root.
+
+#### Con acceso SSH al emulador
+
+Con `slirp`, QEMU redirige el puerto 22 del guest al 2222 del host del contenedor. Para conectarse por SSH:
+
+```bash
+# Desde otra terminal en el host macOS
+ssh -p 2222 admin@localhost
+```
+
+> Si la imagen tiene usuario `admin` y contraseña `pinux` (como en este repo), esos son los datos a usar.
+
+#### Logs y salida del emulador
+
+```bash
+# Ver la consola serie en vivo (si ya está corriendo con nographic)
+# La salida aparece directamente en la terminal donde lanzaste runqemu
+
+# Para logs del kernel al arranque, buscar en la salida líneas como:
+# [    0.000000] Booting Linux on...
+```
+
+#### Detener el emulador
+
+```bash
+# Dentro de la sesión serie: Ctrl+A, luego X
+# O desde otra terminal:
+pkill -f qemu-system
+```
