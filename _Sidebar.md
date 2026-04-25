@@ -1,5 +1,5 @@
 ### Índice
 
-- [Paso a paso](paso-a-paso.md)
-- [Entorno de desarrollo](entorno-de-desarrollo.md)
+- [Paso a paso](paso-a-paso)
+- [Entorno de desarrollo](entorno-de-desarrollo)
 - [Manual de Yocto Project](manual.pdf)
