@@ -1,6 +1,3 @@
----
-
----
 ### Índice
 
 - [Paso a paso](paso-a-paso.md)

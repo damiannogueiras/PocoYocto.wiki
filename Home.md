@@ -1,1 +1,3 @@
-Welcome to the PocoYocto wiki!
+Bienvenidos a la wiki del proyecto PocoYocto!
+
+![Pinux](pinux.png)
