@@ -96,7 +96,7 @@ Genera el artefacto final (.sdimg).
 
 ### Fase 7: Documentación y Verificación
 
-Reporte de los resultados y pruebas.
+Reporte de los resultados y pruebas. Crear un archivo Biacora.md con:
 
 - **Checklist de Verificación Manual**:
     - `[ ]` Login exitoso.
