@@ -73,15 +73,41 @@ Lo copiamos en el directo base como `docker-compose.yaml` y lo personalizamos
 
 Lo lanzamos con: `docker-compose up -d`
 
-2.2 **Inicializar el entorno de construcción de Yocto**:
+2.2 **Acceder al contenedor**:
+
+Hay tres opciones. Las dos primeras permiten usar Toaster con logs en vivo; la tercera no.
+
+**Opción A — SSH directo** (recomendada para builds con Toaster):
+```bash
+ssh -p 2222 pocoyoctouser@localhost
+```
+
+**Opción B — Dev Container en VS Code**:
+
+Instalar la extensión [Dev Containers](https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.remote-containers) y hacer clic en el icono `><` (esquina inferior izquierda de VS Code) → *Attach to Running Container* → seleccionar `pocoyocto-[machine]`.
+
+Esto abre un VS Code completo dentro del contenedor con terminal integrada. La terminal abierta en VS Code es equivalente al SSH: Toaster intercepta los `bitbake` lanzados desde ella.
+
+**Opción C — docker exec** (solo para comandos puntuales, sin Toaster):
+```bash
+docker exec -it pocoyocto-[machine] bash
+```
+
+2.3 **Inicializar el entorno de construcción de Yocto**:
     *   Navega al directorio poky (ya está en clonado en la imagen Docker)
     *   Ejecuta `source oe-init-build-env`
     *   Esto creará un directorio `build` en el que se realizará la construcción de la imagen.
 
-2.3 **Chequeear layers**:
+2.4 **Chequeear layers**:
     *   Ejecuta `yocto-check-layer-wrapper` para verificar que todos los layers estén correctamente configurados.
 
-### Fase 2: Construcción de Imagen
+2.5 **Arrancar Toaster**:
+```bash
+source toaster start webport=0.0.0.0:8000
+```
+Toaster queda escuchando en `http://localhost:8000`. **Crítico**: el `bitbake` debe lanzarse desde ese mismo shell.
+
+### Fase 3: Construcción de Imagen
 
 **Objetivo**: Generar una imagen del sistema operativo que incluya los paquetes de prueba.
 
@@ -103,7 +129,7 @@ Lo lanzamos con: `docker-compose up -d`
     *   Este proceso puede tardar un tiempo considerable dependiendo de los recursos de tu máquina.
 
 ---
-### Fase 5: Prueba en Emulador (QEMU)
+### Fase 4: Prueba en Emulador (QEMU)
 
 **Objetivo**: Verificar que la imagen construida arranca y funciona correctamente sin necesidad de hardware físico.
 

@@ -90,8 +90,9 @@ Toaster tiene dos modos de operación:
 ```bash
 # Dentro del contenedor
 cd /home/pocoyoctouser/poky
-source oe-init-build-env ../build  # esto setea BUILDDIR y TOASTER_DIR
-source toaster start webport=0.0.0.0:8000
+source oe-init-build-env ../build  # esto setea BUILDDIR
+export TOASTER_DIR=/home/pocoyoctouser/build/toaster_logs
+source toaster start webport=0.0.0.0:8000 "$TOASTER_DIR"
 bitbake core-image-minimal
 ```
 

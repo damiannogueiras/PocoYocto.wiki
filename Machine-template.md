@@ -27,21 +27,38 @@ Asegura que el entorno de construcción esté operativo.
   
 - Personalizarlo
 
-  - **nombre_contenedor**: `[pocoyocto-machine]`
+  - **nombre_contenedor**: `pocoyocto-[machine]`
   - **volumenes**:
-      - Volumen de configuracion: `[build-machine]:/home/yoctouser/yocto_projects/poky/build`
-      - Volumen de salida: `[yocto-output-machine]:/home/yoctouser/yocto_output`
-      - Al final del archivo los nombres de los `volumes:(...)`
-  - **comando**: `docker-compose up -d`
+      - Volumen de build: `build-[machine]:/home/pocoyoctouser/build`
+      - Volumen de output: `output-[machine]:/home/pocoyoctouser/output`
+      - Bind-mounts: `./metas:/home/pocoyoctouser/build/metas` y `./metas-propias:/home/pocoyoctouser/build/metas-propias`
+      - Al final del archivo actualizar los nombres bajo `volumes:` (reemplazar `[machine]`)
+  - **comando**: `docker compose up -d`
 
 2. **Acceder al Contenedor**:
-    - **nombre_contenedor**: `[pocoyocto-machine]`
-    - **comando**: `docker exec -it [nombre_contenedor] bash`
-   
+    - **Opción A (recomendada, necesaria para Toaster)** — SSH directo desde el host:
+      ```bash
+      ssh -p 22 pocoyoctouser@localhost
+      ```
+
+    - **Opción B** - Plugin **Dev Containers** de VSCode (requiere configuración previa del plugin para conectar al contenedor por SSH).
+    
+    - **Opción C** — shell directo (sin Toaster):
+      ```bash
+      docker exec -it pocoyocto-[nombre_contenedor] bash
+      ```
+
 3. **Inicializar Entorno Yocto**:
-    - **directorio_poky**: `/home/yoctouser/yocto_projects/poky`
-    - **comando**: `source oe-init-build-env`
-    - **directorio_build_resultante**: `/home/yoctouser/yocto_projects/poky/build`
+    - **directorio_poky**: `/home/pocoyoctouser/poky`
+    - **comando**: `source /home/pocoyoctouser/poky/oe-init-build-env /home/pocoyoctouser/build`
+    - **directorio_build_resultante**: `/home/pocoyoctouser/build`
+
+4. **Iniciar Toaster** (desde el mismo shell SSH, antes del primer `bitbake`):
+    ```bash
+    source toaster start webport=0.0.0.0:8000
+    ```
+    - Toaster queda escuchando en `http://localhost:8000`.
+    - **Crítico**: el `bitbake` debe lanzarse desde **ese mismo shell**. Si lo lanzás desde otro terminal o con `docker exec`, Toaster no lo intercepta y no aparecen logs en vivo.
 
 ---
 
@@ -51,10 +68,11 @@ Define qué capas (layers) se usarán para la construcción.
 
 - **archivo**: `conf/bblayers.conf`
 - **capas_requeridas**:
-    - `[ruta/a/poky/meta]`
-    - `[ruta/a/poky/meta-poky]`
-    - `[ruta/a/metas]`
-    - `[ruta/a/metas-propias]`
+    - `/home/pocoyoctouser/poky/meta`
+    - `/home/pocoyoctouser/poky/meta-poky`
+    - `/home/pocoyoctouser/poky/meta-yocto-bsp`
+    - `/home/pocoyoctouser/build/metas/[capa-extra]`
+    - `/home/pocoyoctouser/build/metas-propias/[meta-propia]`
 
 ---
 
@@ -76,17 +94,25 @@ Define la máquina, distribución y características de la imagen.
 
 Genera el artefacto final (.sdimg).
 
+> Asegurate de haber ejecutado los pasos 3 y 4 de la Fase 2 (entorno + Toaster) en el mismo shell antes de continuar.
+
 - **imagen_objetivo**: `[core-image-minimal]`
 - **comando**: `bitbake [imagen_objetivo]`
+
+Con Toaster activo, podés seguir el progreso del build en tiempo real desde `http://localhost:8000`.
+Si solo querés ver el log directo sin Toaster:
+```bash
+docker logs -f [nombre_contenedor]
+```
 
 ---
 
 #### Si es Hardware:
 
 1. **Copiar imagen al host**:
-    - **imagen_origen**: `[/home/yoctouser/yocto_output]`
-    - **destino_host**: `[directorio/local]`
-    - **comando**: `docker cp [nombre_contenedor]:[imagen_origen] [destino_host]`
+    - **imagen_origen**: `/home/pocoyoctouser/build/tmp/deploy/images/<MACHINE>/`
+    - **destino_host**: `./out/`
+    - **comando**: `docker cp pocoyocto-[machine]:/home/pocoyoctouser/build/tmp/deploy/images/<MACHINE>/imagen.wic ./out/`
 2. **Grabar en tarjeta SD**:
     - **dispositivo**: `[/dev/rdiskX]`
     - **imagen**: `[nombre_de_la_imagen]`
