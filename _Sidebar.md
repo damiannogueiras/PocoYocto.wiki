@@ -5,3 +5,4 @@
 - [Plantilla de máquina](Machine-template)
 - [Agentes de IA](Agentes)
 - [Manual de Yocto Project](manual.pdf)
+- [Manual de Yocto para i.MX](manual-imx.pdf)
