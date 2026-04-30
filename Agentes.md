@@ -117,6 +117,134 @@ Los proyectos creados desde la UI de Toaster son para el modo managed. Si hay un
 
 ---
 
+---
+
+## Agente: Nueva Máquina i.MX
+
+**Archivo**: `.github/agents/nueva-imx.agent.md`
+
+### Qué hace
+
+Variante especializada del agente **Nueva Máquina Yocto** enfocada exclusivamente en targets i.MX de NXP. Usa `Wiki/Readme-machine-template-imx.md` como plantilla base en lugar de la genérica, lo que garantiza que el `README-machine.md` generado incluya los pasos específicos del BSP NXP: `repo init`, `repo sync`, `imx-setup-release.sh` con `EULA=1`, y la configuración de `fsl-imx-wayland`.
+
+### Cómo invocarlo
+
+```
+@nueva-imx imx95-15x15-lpddr4x-evk
+@nueva-imx imx8mmevk
+@nueva-imx   ← el agente pregunta lo que necesita
+```
+
+### Diferencias respecto a Nueva Máquina Yocto
+
+| Aspecto | Nueva Máquina Yocto | Nueva Máquina i.MX |
+|---|---|---|
+| Plantilla README | `Wiki/Machine-template.md` | `Wiki/Readme-machine-template-imx.md` |
+| BSP setup | genérico | `repo init` + `imx-setup-release.sh` |
+| EULA | no aplica | `EULA=1` obligatorio |
+| Distro default | `poky` | `fsl-imx-wayland` |
+
+---
+
+## Agente: Seguir README-machine
+
+**Archivo**: `.github/agents/seguir-readme-machine.agent.md`
+
+### Qué hace
+
+Ejecuta y verifica los pasos del `README-machine.md` activo, documentando cada incidencia en `Bitacora.md`. Es el agente que "hace el trabajo sucio": levanta el contenedor, corre los comandos, detecta errores y deja trazabilidad.
+
+### Cómo invocarlo
+
+```
+@seguir-readme-machine    ← ejecuta desde el primer paso pendiente
+@seguir-readme-machine Fase 3 — configurar bblayers.conf
+@seguir-readme-machine verificar que el contenedor está corriendo
+```
+
+### Lo que documenta en `Bitacora.md`
+
+- Fecha y hora de cada intervención
+- Paso del README que ejecutó
+- Resultado (OK / falla / parcialmente completado)
+- Observaciones y próximos pasos
+
+### Lo que NO hace
+
+- No cambia la lógica de los pasos del README (solo corrige errores evidentes)
+- No lanza `bitbake` por cuenta propia sin que el README lo indique
+
+---
+
+## Agente: Tester
+
+**Archivo**: `.github/agents/tester.agent.md`
+
+### Qué hace
+
+Una vez compilada la imagen, ejecuta las pruebas definidas en `Wiki/Pruebas.md`: simulaciones dry-run, verificación de fetch, emulación con QEMU, compilación de recetas individuales y debugging de logs. Genera un informe completo en `Tester.md` en la raíz del repositorio.
+
+### Cómo invocarlo
+
+```
+@tester core-image-minimal
+@tester hello-pocoyocto   ← prueba solo esa receta
+@tester                   ← el agente pregunta qué probar
+```
+
+### Informe que genera (`Tester.md`)
+
+- Qué pruebas se realizaron (comandos exactos usados)
+- Resultados obtenidos
+- Problemas o bloqueos encontrados
+- Sugerencias para resolverlos
+
+---
+
+## Agente: Creador C++
+
+**Archivo**: `.github/agents/creador-cpp.agent.md`
+
+### Qué hace
+
+Genera el scaffold completo de una aplicación C++ lista para Yocto: receta `.bb`, `CMakeLists.txt`, código fuente `main.cpp` y `LICENSE`. Todo dentro de `metas-propias/meta-template/recipes-support/`. Soporta tanto utilidades de línea de comandos como daemons con servicio systemd.
+
+### Cómo invocarlo
+
+```
+@Creador C++ mi-gpio-daemon, un daemon que lee un pin GPIO cada segundo
+@Creador C++ hello-imx, utilidad que imprime info del SoC
+@Creador C++   ← el agente pregunta nombre, descripción y tipo
+```
+
+### Archivos que genera
+
+```
+metas-propias/meta-template/recipes-support/<nombre>/
+├── <nombre>_<version>.bb       # Receta Yocto con inherit cmake [systemd]
+└── files/
+    ├── CMakeLists.txt
+    ├── src/main.cpp
+    ├── <nombre>.service         # Solo si es daemon
+    └── LICENSE                  # MIT
+```
+
+### Lo que NO hace
+
+- No toca capas de terceros (`metas/`, `meta-openembedded/`)
+- No usa URLs externas en `SRC_URI` (siempre `file://`)
+- No compila el proyecto completo — solo valida la receta con `bitbake -e`
+
+### Compilar la receta después de crearla
+
+```bash
+docker exec -u pocoyoctouser pocoyocto-imx95 bash -c \
+  "source /home/pocoyoctouser/imx-yocto-bsp/build/oe-init-build-env > /dev/null 2>&1 && \
+   bitbake <nombre>"
+```
+
+---
+
 ## Ver también
 
 - [Paso a paso](Paso-a-paso) — flujo general del proyecto
