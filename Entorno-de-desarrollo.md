@@ -81,6 +81,23 @@ git clone --recurse-submodules https://github.com/damiannogueiras/PocoYocto.git
 cd PocoYocto
 ```
 
+El flag `--recurse-submodules` descarga automáticamente todos los submódulos registrados:
+
+| Submódulo | URL | Branch |
+|---|---|---|
+| `PocoYocto-env` | https://github.com/damiannogueiras/PocoYocto-env.git | main |
+| `Wiki` | https://github.com/damiannogueiras/PocoYocto.wiki.git | master |
+| `metas/meta-openembedded` | https://git.openembedded.org/meta-openembedded | scarthgap |
+| `metas/meta-freescale` | https://git.yoctoproject.org/meta-freescale | scarthgap |
+| `metas/meta-freescale-distro` | https://github.com/Freescale/meta-freescale-distro.git | scarthgap |
+| `metas/meta-raspberrypi` | https://github.com/agherzan/meta-raspberrypi.git | scarthgap |
+
+Si ya clonaste sin el flag, podés inicializarlos después:
+
+```bash
+git submodule update --init --recursive
+```
+
 ### Paso 2: Construir la imagen localmente
 
 ```bash
