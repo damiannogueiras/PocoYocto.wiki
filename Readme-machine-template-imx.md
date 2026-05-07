@@ -293,6 +293,15 @@ Checklist mínimo post-boot en el hardware:
 
 Actualizar `Bitacora.md` con el resultado de cada paso.
 
+### Fase 8: Backup de volúmenes
+Para preservar el trabajo, hacer backup de los volúmenes de Docker:
+
+```bash
+docker run --rm -v pocoyocto_output-{{MACHINE_LABEL}}:/output:ro -v $(pwd):/backup alpine:latest tar czf /backup/output-{{MACHINE_LABEL}}.tar.gz -C /output .
+docker run --rm -v pocoyocto_build-{{MACHINE_LABEL}}:/output:ro -v $(pwd):/backup alpine:latest tar czf /backup/build-{{MACHINE_LABEL}}.tar.gz -C /output .
+docker run --rm -v pocoyocto_workspace-{{MACHINE_LABEL}}:/output:ro -v $(pwd):/backup alpine:latest tar czf /backup/workspace-{{MACHINE_LABEL}}.tar.gz -C /output .
+```
+
 ---
 
 ### Referencia rápida de comandos
@@ -323,3 +332,4 @@ docker exec -u pocoyoctouser {{CONTAINER_NAME}} bash -c '
 # Bajar el contenedor
 docker compose down
 ```
+
